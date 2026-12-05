@@ -177,6 +177,27 @@ Checkout (HOME): `delivery_fee = 0` when `subtotal >= free_delivery_threshold`; 
 
 ---
 
+## App version check (mobile + desktop)
+
+Public (AllowAny; app client key still required when configured). Clients poll at startup / resume and **fail open** on network errors unless `force_update` is true.
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/apps/version-check/?app=&platform=&current_version=&current_build=` | AllowAny | Compare client version to published channel / latest desktop release |
+| GET | `/apps/channels/` | OWNER,STAFF | List `ClientAppChannel` rows |
+| PUT | `/apps/channels/` | OWNER,STAFF | Upsert channel (`app` + `platform` unique) |
+
+`app`: `customer` \| `partner` \| `admin` \| `desktop`.  
+`platform`: `android` \| `ios` \| `windows` \| `macos` \| `linux`.
+
+Response highlights: `update_available`, `force_update`, `latest_version`, `latest_build_number`, `min_supported_version`, `min_supported_build_number`, `store_url` / `package_id` (mobile), `download` (desktop ticket paths + `platforms`).
+
+Mobile store URLs are **server-driven** via channel rows (Django admin or PUT). Prefer Play/App Store listing HTTPS URLs. Set real package / App Store ids before enabling force updates.
+
+Version compare: prefer integer `build_number` when both sides have one; else semver-like `version` (same convention as desktop releases).
+
+Same channel list/upsert is also at `/desktop/app-channels/`.
+
 ## Desktop releases
 
 Full flow, security model, and client notes: [DESKTOP_RELEASES.md](./DESKTOP_RELEASES.md).
@@ -192,6 +213,8 @@ Full flow, security model, and client notes: [DESKTOP_RELEASES.md](./DESKTOP_REL
 | POST | `/desktop/releases/` | OWNER,STAFF | Publish release (multipart: `version`, optional `build_number`/`notes`, `windows_exe`/`macos_dmg`) |
 
 Ticket mint and stream are rate-limited (~10/min/user → 429). CUSTOMER/PARTNER → 403.
+
+Desktop clients should prefer `GET /apps/version-check/` for `force_update`, then use the ticket download path above.
 
 **Legacy OTP download** (admin console / ops; do not use for auto-update):
 

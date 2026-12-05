@@ -168,10 +168,17 @@ Throttle rate (settings): `desktop_latest_download` = `10/min` (ticket + stream)
 
 **Desktop (Tauri / Flutter desktop):**
 
-1. Poll `GET .../releases/latest/` on launch / periodically.
-2. If remote `build_number` (or version) is newer and `platforms.<os>.available`, mint a ticket then GET download with `X-Desktop-Download-Ticket`.
-3. Keep JWT in the `Authorization` header only; never append access tokens to the download URL.
-4. Handle 403 (wrong role), 404 (artifact missing), 429 (back off), and ticket expiry (re-mint).
-5. Do **not** use legacy OTP endpoints for auto-update.
+1. Prefer `GET /apps/version-check/?app=desktop&platform=windows|macos&current_version=&current_build=` for `update_available` / `force_update` (public + app key). Fall back to `GET .../releases/latest/` if needed.
+2. Optional force floor: upsert `ClientAppChannel` for `app=desktop` + platform with `min_supported_version` / `min_supported_build_number` (Django admin or `PUT /apps/channels/`).
+3. If remote is newer and `platforms.<os>.available`, mint a ticket then GET download with `X-Desktop-Download-Ticket`.
+4. Keep JWT in the `Authorization` header only; never append access tokens to the download URL.
+5. Handle 403 (wrong role), 404 (artifact missing), 429 (back off), and ticket expiry (re-mint). Fail open on network errors unless `force_update`.
+6. Do **not** use legacy OTP endpoints for auto-update.
 
-**Admin Flutter:** OWNER/STAFF only. May keep OTP download for manual installs, or switch to the ticket flow. Publish remains multipart `POST .../releases/`.
+**Mobile (customer / partner / admin Flutter):**
+
+1. Poll `GET /apps/version-check/` at startup and on resume via shared `AppUpdateGate` in `schoolbajar-core`.
+2. On update: open server `store_url` (or package-id Play Store fallback) with `url_launcher`.
+3. Soft updates can be dismissed; `force_update` cannot. Network failures fail open.
+
+**Admin Flutter:** OWNER/STAFF only. May keep OTP download for manual installs, or switch to the ticket flow. Publish remains multipart `POST .../releases/`. Set mobile channel store URLs before shipping force-update floors.

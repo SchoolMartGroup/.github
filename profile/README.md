@@ -39,6 +39,8 @@ WebSocket (Daphne): ws://localhost:8001/ws/v1/
 | Customer | +919999999997 | customer123 |
 | Partner | +919999999996 | partner123 |
 
+On mobile, Partner and Staff accounts sign in through the main customer app (`schoolbajar-customer`) and see their partner or staff screens.
+
 ### Run Tests
 
 ```bash

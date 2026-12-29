@@ -132,13 +132,15 @@ SCHOOLBAJAR_CORS_ALLOWED_ORIGINS=   # empty/minimal — native apps; same-origin
 Optional per-app keys (if set, both headers required):
 
 ```bash
-SCHOOLBAJAR_APP_CLIENT_KEYS=customer:key1,partner:key2,admin:key3
+SCHOOLBAJAR_APP_CLIENT_KEYS=customer:key1,admin:key2
 ```
 
 Clients send:
 
 - `X-SchoolBajar-App-Key: <secret>`
-- optionally `X-SchoolBajar-App-Id: customer|partner|admin`
+- optionally `X-SchoolBajar-App-Id: customer|admin`
+
+PARTNER and STAFF users on mobile use the main customer app, so their requests use the `customer` app key.
 
 ## Production hardening checklist
 

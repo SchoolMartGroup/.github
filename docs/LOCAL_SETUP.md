@@ -1,6 +1,6 @@
 # School Bajar — Local Development Setup
 
-Run the full School Bajar stack on your laptop: backend, desktop, and all three mobile apps.
+Run the full School Bajar stack on your laptop: backend, desktop, and both mobile apps (customer and admin). PARTNER and STAFF accounts sign in through the customer app.
 
 **Project root:** `SchoolMartGroup/`
 
@@ -187,9 +187,9 @@ Created by `seed_demo`:
 | Role | Phone | Password | App |
 |------|-------|----------|-----|
 | Owner | `+919999999999` | `owner12345` | Admin mobile, Desktop (Store + Admin) |
-| Staff | `+919999999998` | `staff12345` | Partner app (Staff), Desktop (Store) |
+| Staff | `+919999999998` | `staff12345` | Customer app (Staff mode), Desktop (Store) |
 | Customer | `+919999999997` | `customer123` | Customer app |
-| Partner | `+919999999996` | `partner123` | Partner app (Delivery) |
+| Partner | `+919999999996` | `partner123` | Customer app (Delivery mode) |
 
 Demo school: **Demo Public School**, Ahmedabad.  
 Demo products: books, uniform, shoes, ID card (100 stock each).
@@ -266,7 +266,6 @@ npm run tauri:dev
 cd schoolbajar-core && flutter pub get && cd ..
 
 cd schoolbajar-admin && flutter pub get && cd ..
-cd schoolbajar-partner && flutter pub get && cd ..
 cd schoolbajar-customer && flutter pub get && cd ..
 ```
 
@@ -299,7 +298,7 @@ cd schoolbajar-backend && docker compose restart web daphne
 On macOS, use the gitignored helper (sources `~/schoolbajar-keys/app_client_key.env`, never prints the key):
 
 ```bash
-./local/ios-run-dev.sh admin    # or customer | partner
+./local/ios-run-dev.sh admin    # or customer
 ```
 
 ### 7.2b Run against hosted API (schoolbajar.com)
@@ -309,13 +308,12 @@ Requires `~/schoolbajar-keys/app_client_key.env` exporting `APP_CLIENT_KEY` (nev
 ```bash
 ./local/run-hosted.sh admin      # or: ./local/run-hosted-admin.sh
 ./local/run-hosted.sh customer   # SUPPORT_EMAIL + SHOP_UPI_ID included
-./local/run-hosted.sh partner
 ```
 
 Equivalent dart-defines:
 
 ```bash
-# Admin / Partner
+# Admin
 --dart-define=API_BASE_URL=https://schoolbajar.com/api/v1 \
 --dart-define=WS_BASE_URL=wss://schoolbajar.com \
 --dart-define=APP_CLIENT_KEY=<from key env> \
@@ -338,18 +336,9 @@ flutter run \
   --dart-define=WS_BASE_URL=ws://10.0.2.2:8001
 ```
 
-### 7.4 Run Partner app
+### 7.4 Run Customer app (customers, partners, and staff)
 
-```bash
-cd schoolbajar-partner
-flutter run \
-  --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1 \
-  --dart-define=WS_BASE_URL=ws://10.0.2.2:8001
-```
-
-Gradle uses an isolated cache automatically (via `android/gradlew`) so you do not need to set `GRADLE_USER_HOME` manually. If build still fails, run `./scripts/repair-android-build.sh partner`.
-
-### 7.5 Run Customer app
+The customer app serves CUSTOMER, PARTNER, and STAFF accounts. PARTNER and STAFF users sign in through the same login screen and are taken to their partner or staff screens.
 
 ```bash
 cd schoolbajar-customer
@@ -360,6 +349,8 @@ flutter run \
   --dart-define=SHOP_UPI_ID=schoolbajar@upi
 ```
 
+If the Android build fails, run `./scripts/repair-android-build.sh customer`.
+
 ---
 
 ## 8. Optional: Firebase FCM (push notifications)
@@ -367,7 +358,7 @@ flutter run \
 Apps run **without** Firebase. Push is skipped until configured.
 
 1. Create Firebase project
-2. Add Android/iOS apps per package (`com.schoolbajar.admin`, `com.schoolbajar.partner`, `com.schoolbajar.customer`)
+2. Add Android/iOS apps per package (`com.schoolbajar.admin`, `com.schoolbajar.customer`)
 3. Place `google-services.json` / `GoogleService-Info.plist`
 4. Backend: set `SCHOOLBAJAR_FIREBASE_CREDENTIALS_PATH` to service account JSON
 5. Restart celery-worker: `docker compose restart celery-worker`
@@ -387,7 +378,7 @@ Apps run **without** Firebase. Push is skipped until configured.
 
 ## 10. Full local startup (quick checklist)
 
-Open **6 terminals**:
+Open **5 terminals**:
 
 ```bash
 # Terminal 1 — Backend
@@ -404,22 +395,18 @@ flutter run \
   --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1 \
   --dart-define=WS_BASE_URL=ws://10.0.2.2:8001
 
-# Terminal 4 — Partner app
-cd ~/Desktop/SchoolMartGroup/schoolbajar-partner
-flutter run \
-  --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1 \
-  --dart-define=WS_BASE_URL=ws://10.0.2.2:8001
-
-# Terminal 5 — Customer app
+# Terminal 4 — Customer app (customers, partners, and staff)
 cd ~/Desktop/SchoolMartGroup/schoolbajar-customer
 flutter run \
   --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1 \
   --dart-define=WS_BASE_URL=ws://10.0.2.2:8001
 
-# Terminal 6 — Watch logs (optional)
+# Terminal 5 — Watch logs (optional)
 cd ~/Desktop/SchoolMartGroup/schoolbajar-backend
 docker compose logs -f web daphne celery-worker
 ```
+
+To test a customer and a partner at the same time, run the customer app on a second device or emulator with `-d <device-id>` and sign in there with the PARTNER or STAFF account.
 
 ---
 
@@ -468,9 +455,9 @@ Use this order to test the full order lifecycle across all apps.
 5. Orders tab — new order with status timeline
 6. Optional: school delivery, UPI manual, Cashfree (if keys configured)
 
-### Phase 3 — Partner app (Staff mode)
+### Phase 3 — Customer app (Staff mode)
 
-**Login:** `+919999999998` / `staff12345`
+**Login (customer app):** `+919999999998` / `staff12345`
 
 1. Pack queue — open customer order
 2. Mark all packed → status PACKED
@@ -487,9 +474,9 @@ Use this order to test the full order lifecycle across all apps.
 4. Fleet tab — map loads; partner marker when on duty
 5. Reports — sales chart (Owner only)
 
-### Phase 5 — Partner app (Delivery mode)
+### Phase 5 — Customer app (Delivery mode)
 
-**Login:** `+919999999996` / `partner123`
+**Login (customer app):** `+919999999996` / `partner123`
 
 1. Switch to Delivery mode → toggle ON DUTY
 2. Open assigned delivery → map + route (needs Google keys)
@@ -511,7 +498,7 @@ With partner OUT_FOR_DELIVERY:
 
 ### Phase 7 — Cross-app real-time
 
-Run Admin Fleet + Desktop Admin Fleet + Customer tracking at the same time:
+Run Admin Fleet + Desktop Admin Fleet + Customer tracking at the same time, with the PARTNER account signed in on a second instance of the customer app:
 
 | Event | Admin app | Desktop admin | Customer app |
 |-------|-----------|---------------|--------------|
@@ -524,7 +511,6 @@ Run Admin Fleet + Desktop Admin Fleet + Customer tracking at the same time:
 
 ```bash
 cd schoolbajar-admin && flutter analyze
-cd ../schoolbajar-partner && flutter analyze
 cd ../schoolbajar-customer && flutter analyze
 cd ../schoolbajar-desktop && npm run build
 ```
@@ -551,9 +537,9 @@ cd ../schoolbajar-desktop && npm run build
 1. `docker compose up` → `migrate` → `seed_demo`
 2. Desktop Store: verify products + POS sale
 3. Customer: COD order (home delivery)
-4. Partner Staff: pack order
+4. Staff in the customer app: pack order
 5. Admin mobile: assign partner
-6. Partner Delivery: complete delivery
+6. Partner in the customer app: complete delivery
 7. Customer: order detail + receipt
 8. Desktop Admin: draw geofence (if Google key set)
 9. Admin Fleet + Customer tracking together
@@ -564,7 +550,7 @@ cd ../schoolbajar-desktop && npm run build
 
 | Problem | Fix |
 |---------|-----|
-| `Truncated class file` / Gradle build fails | Corrupted `~/.gradle` cache. Run `./scripts/run-mobile-app.sh partner` or `export GRADLE_USER_HOME=/tmp/gradle-schoolbajar-$(whoami)` before `flutter run`. Full reset: `./scripts/repair-android-build.sh partner` |
+| `Truncated class file` / Gradle build fails | Corrupted `~/.gradle` cache. Run `./scripts/run-mobile-app.sh customer` or `export GRADLE_USER_HOME=/tmp/gradle-schoolbajar-$(whoami)` before `flutter run`. Full reset: `./scripts/repair-android-build.sh customer` |
 | `Connection refused` on mobile | Use `10.0.2.2` (emulator) or LAN IP (phone), not `localhost` |
 | CORS error on desktop | Ensure `http://localhost:1420` in CORS; dev mode allows all origins |
 | Maps blank | Add Google API keys; enable billing on Google Cloud |
@@ -602,6 +588,5 @@ docker compose restart web daphne celery-worker
 - [SECURITY.md](./SECURITY.md) — security checklist
 - App-specific READMEs:
   - `schoolbajar-admin/README.md`
-  - `schoolbajar-partner/README.md`
   - `schoolbajar-customer/README.md`
   - `schoolbajar-desktop/README.md`

@@ -175,9 +175,9 @@ Throttle rate (settings): `desktop_latest_download` = `10/min` (ticket + stream)
 5. Handle 403 (wrong role), 404 (artifact missing), 429 (back off), and ticket expiry (re-mint). Fail open on network errors unless `force_update`.
 6. Do **not** use legacy OTP endpoints for auto-update.
 
-**Mobile (customer / partner / admin Flutter):**
+**Mobile (customer / admin Flutter):**
 
-1. Poll `GET /apps/version-check/` at startup and on resume via shared `AppUpdateGate` in `schoolbajar-core`.
+1. Poll `GET /apps/version-check/` at startup and on resume via shared `AppUpdateGate` in `schoolbajar-core`. PARTNER and STAFF users on mobile use the customer app, which checks the `customer` channel.
 2. On update: open server `store_url` (or package-id Play Store fallback) with `url_launcher`.
 3. Soft updates can be dismissed; `force_update` cannot. Network failures fail open.
 

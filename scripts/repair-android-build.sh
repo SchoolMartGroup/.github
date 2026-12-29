@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
 # Repair corrupted Gradle state and build a School Bajar Flutter Android app.
-# Usage: ./scripts/repair-android-build.sh partner|customer|admin
+# Usage: ./scripts/repair-android-build.sh [customer|admin]   (default: customer)
 #
 # Builds one app at a time to avoid exhausting RAM (do not run multiple in parallel).
 set -euo pipefail
 
-APP="${1:-partner}"
+APP="${1:-customer}"
+case "$APP" in
+  customer|admin) ;;
+  *)
+    echo "Unknown app: $APP (use customer|admin)" >&2
+    exit 1
+    ;;
+esac
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 APP_DIR="$ROOT/schoolbajar-${APP}"
 

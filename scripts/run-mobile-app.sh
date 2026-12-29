@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 # Run a School Bajar Flutter mobile app with emulator-safe API URLs and a clean Gradle cache.
-# Usage: ./scripts/run-mobile-app.sh partner|customer|admin [extra flutter run args...]
+# Usage: ./scripts/run-mobile-app.sh customer|admin [extra flutter run args...]
 set -euo pipefail
 
-APP="${1:?Usage: $0 partner|customer|admin [flutter run args...]}"
+APP="${1:?Usage: $0 customer|admin [flutter run args...]}"
 shift || true
+
+case "$APP" in
+  customer|admin) ;;
+  *)
+    echo "Unknown app: $APP (use customer|admin)" >&2
+    exit 1
+    ;;
+esac
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 APP_DIR="$ROOT/schoolbajar-${APP}"

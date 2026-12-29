@@ -124,7 +124,9 @@
 - [ ] Do **not** use legacy `download-otp` / `download` for auto-update (admin console may keep OTP for manual installs)
 - [ ] Audit logs for installer download must not include ticket, OTP, or JWT — see [DESKTOP_RELEASES.md](./DESKTOP_RELEASES.md)
 
-## Flutter clients (customer / partner / admin)
+## Flutter clients (customer / admin)
+
+PARTNER and STAFF accounts sign in through the main customer app and see their role-specific screens there.
 
 ### Token storage
 
@@ -148,7 +150,7 @@
 - [x] No `WebView` / `Html()` / `innerHTML` of API strings — Text widgets only
 - [x] External links via allowlisted `launchAllowedUrl` (`https://schoolbajar.com` privacy/terms, mailto support, `tel:` for partner-to-customer calls, Google Maps navigation, configured API HTTPS host for receipts)
 - [x] Android `FLAG_SECURE` on auth and payment screens via platform channel (`SecureScreenScope`) — no third-party screen-security libs
-- [x] Flutter web `web/index.html` CSP on all three apps (web is not the primary store channel; CSP still reduces XSS blast radius)
+- [x] Flutter web `web/index.html` CSP on both apps (web is not the primary store channel; CSP still reduces XSS blast radius)
 - [x] Customer OTP login remains removed (password + trusted phone entry only)
 
 ### App client key
@@ -156,9 +158,9 @@
 - [x] `APP_CLIENT_KEY` required in release builds (`ApiClient`); sent as `X-SchoolBajar-App-Key`
 - [ ] Residual risk: key is extractable from the APK/IPA (bump-in-the-wire only). Do **not** put Maps **server** keys or Cashfree secrets in `--dart-define`. Rotate `SCHOOLBAJAR_APP_CLIENT_KEY` if leaked; prefer per-app keys when available.
 
-### Partner location UI
+### Partner location UI (customer app)
 
-- [x] Partner delivery UI renders only the assigned order returned by the API for the authenticated partner (no client-side browse of other customers' PII beyond API responses)
+- [x] Partner delivery UI in the customer app renders only the assigned order returned by the API for the authenticated partner (no client-side browse of other customers' PII beyond API responses)
 
 ## Related
 

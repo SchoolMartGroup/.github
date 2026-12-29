@@ -25,6 +25,8 @@ Related: [delivery schedule & multi-stop routes](./API_CONTRACT_SCHEDULE_AND_ROU
 | PATCH | `/auth/me/` | JWT | Update `{full_name?, email?}` |
 | POST | `/auth/device-token/` | JWT | Register FCM `{token, platform}` |
 
+On mobile, CUSTOMER, PARTNER, and STAFF accounts all use the same login in the main customer app. The app reads the user's role and shows the matching customer, partner, or staff screens. Backend RBAC for each role is unchanged.
+
 ---
 
 ## Schools
@@ -189,6 +191,8 @@ Public (AllowAny; app client key still required when configured). Clients poll a
 
 `app`: `customer` \| `partner` \| `admin` \| `desktop`.  
 `platform`: `android` \| `ios` \| `windows` \| `macos` \| `linux`.
+
+PARTNER and STAFF users on mobile sign in through the main customer app, which checks the `customer` channel. The `partner` value remains accepted by the backend for legacy channels.
 
 Response highlights: `update_available`, `force_update`, `latest_version`, `latest_build_number`, `min_supported_version`, `min_supported_build_number`, `store_url` / `package_id` (mobile), `download` (desktop ticket paths + `platforms`).
 

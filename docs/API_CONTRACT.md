@@ -33,9 +33,9 @@ On mobile, CUSTOMER, PARTNER, and STAFF accounts all use the same login in the m
 
 | Method | Path | RBAC | Description |
 |--------|------|------|-------------|
-| GET/POST | `/schools/` | read / OWNER,STAFF write | List/create schools |
-| GET/PATCH/DELETE | `/schools/{id}/` | read / OWNER,STAFF write | School detail + geofences summary |
-| GET/POST | `/schools/{id}/classes/` | nested CRUD | Classes |
+| GET/POST | `/schools/` | read / OWNER,STAFF write | List/create schools. Optional write field `mediums`: `[{medium: ENGLISH\|GUJARATI, standard_count: 1–12}]`. Response includes derived `mediums` (empty when none are set). Creating/updating `mediums` generates standards `1`..N per medium on that school's classes. Reducing a count (or clearing a medium) is rejected if a leftover standard still has students, orders, or booklists. Omitting `mediums` on PATCH leaves classes unchanged. |
+| GET/PATCH/DELETE | `/schools/{id}/` | read / OWNER,STAFF write | School detail + geofences summary + `classes` (each class includes `medium` and `medium_display`; blank medium is allowed for older schools) |
+| GET/POST | `/schools/{id}/classes/` | nested CRUD | Classes. Unique per school by `name` + `medium`. Optional `medium` on write. |
 | GET/POST | `/schools/{id}/classes/{cid}/sections/` | nested CRUD | Sections |
 | GET/POST/PATCH/DELETE | `/schools/students/` | CUSTOMER own / STAFF all | Students |
 

@@ -83,6 +83,7 @@ On mobile, CUSTOMER, PARTNER, and STAFF accounts all use the same login in the m
 | CRUD | `/cms/how-it-works/{id}/` | OWNER,STAFF write | Steps (`title`, `body`, `icon`, `sort_order`, `is_published`) |
 | GET | `/cms/faq/` | public | Published FAQ items |
 | CRUD | `/cms/faq/{id}/` | OWNER,STAFF write | FAQ (`question`, `answer`, `sort_order`, `is_published`) |
+| POST | `/cms/faq/import/` | OWNER | CSV FAQ import (`file`, `dry_run`). Create or update by `id` or `question`. Size limits and CSV-injection-safe validation. |
 | GET | `/cms/pages/` | public | Published CMS pages (list omits `body`) |
 | GET | `/cms/pages/{slug}/` | public | Published page detail by slug (unpublished → 404 for public) |
 | CRUD | `/cms/pages/{slug}/` | OWNER,STAFF write | Pages (`slug`, `page_type`, `title`, `body`, `is_published`, `sort_order`). `page_type`: `about\|careers\|blog\|contact\|shipping\|returns\|refunds\|payments\|process\|account_delete\|privacy\|terms\|other` |

@@ -84,6 +84,9 @@ On mobile, CUSTOMER, PARTNER, and STAFF accounts all use the same login in the m
 | GET | `/cms/faq/` | public | Published FAQ items |
 | CRUD | `/cms/faq/{id}/` | OWNER,STAFF write | FAQ (`question`, `answer`, `sort_order`, `is_published`) |
 | POST | `/cms/faq/import/` | OWNER | CSV FAQ import (`file`, `dry_run`). Create or update by `id` or `question`. Size limits and CSV-injection-safe validation. |
+| GET | `/cms/feedback/` | public | Visible order feedback for the storefront |
+| GET | `/cms/feedback/moderation/` | OWNER,STAFF | Feedback moderation list |
+| PATCH | `/cms/feedback/moderation/{id}/` | OWNER,STAFF | `{is_hidden}` |
 | GET | `/cms/pages/` | public | Published CMS pages (list omits `body`) |
 | GET | `/cms/pages/{slug}/` | public | Published page detail by slug (unpublished → 404 for public) |
 | CRUD | `/cms/pages/{slug}/` | OWNER,STAFF write | Pages (`slug`, `page_type`, `title`, `body`, `is_published`, `sort_order`). `page_type`: `about\|careers\|blog\|contact\|shipping\|returns\|refunds\|payments\|process\|account_delete\|privacy\|terms\|other` |
@@ -122,7 +125,8 @@ Checkout (HOME): `delivery_fee = 0` when `subtotal >= free_delivery_threshold`; 
 | PATCH | `/orders/{id}/status/` | OWNER,STAFF,PARTNER | `{status, note?}`. Customers must use cancel. |
 | POST | `/orders/{id}/assign-partner/` | OWNER,STAFF | `{partner_id}` |
 | GET | `/orders/{id}/suggested-partners/` | OWNER,STAFF | Partner suggestions |
-| POST | `/orders/{id}/cancel/` | CUSTOMER (own) | Cancel before PACKING |
+| POST | `/orders/{id}/cancel/` | CUSTOMER (own) | Cancel while PLACED, CONFIRMED, or PACKING |
+| GET/POST | `/orders/{id}/feedback/` | CUSTOMER own | One feedback per order (rating + comment) |
 
 ### Order Status Values
 
